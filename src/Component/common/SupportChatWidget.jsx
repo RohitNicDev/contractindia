@@ -335,7 +335,7 @@ export default function SupportChatWidget() {
         >
           <WhatsAppMark className="h-6 w-6" />
         </button>
-        <button
+        {/* <button
           aria-expanded={activePanel === "assistant"}
           aria-label="Open support assistant"
           className="flex h-14 w-14 items-center justify-center rounded-full bg-[#162646] text-white shadow-xl shadow-slate-950/25 transition hover:-translate-y-0.5 hover:bg-[#20375f] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300"
@@ -353,7 +353,7 @@ export default function SupportChatWidget() {
               <Sparkles className="absolute -right-2 -top-2 h-3.5 w-3.5 text-amber-300" />
             </span>
           )}
-        </button>
+        </button> */}
       </div>
     </div>
   );

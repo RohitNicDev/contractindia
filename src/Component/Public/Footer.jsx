@@ -63,9 +63,11 @@ const Footer = () => {
                     transition-all duration-300 
                     group-hover:scale-105"
               />
-
               {/* </div> */}
               <div>
+                <p className="text-[9px] font-semibold text-slate-400 uppercase tracking-wider">
+                  M/S PGC Projects
+                </p>
                 <h2 className="text-2xl font-black text-white tracking-tight">Contracts India™</h2>
                 <p className="text-[10px] font-bold text-accent uppercase tracking-[0.3em]">Integrated Solution For Construction & Infrastructure</p>
               </div>

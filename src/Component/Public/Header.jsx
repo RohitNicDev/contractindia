@@ -315,6 +315,9 @@ const Header = () => {
             />
 
             <div className="leading-tight">
+              <p className="text-[8px] sm:text-[9px] font-bold uppercase tracking-wider text-gray-400">
+                M/S PGC Projects
+              </p>
               <h1 className="text-lg sm:text-xl font-black text-[#162646] tracking-tight">
                 Contracts India™
               </h1>
@@ -479,8 +482,11 @@ const Header = () => {
                 className="rounded-xl h-9 w-9 object-contain transition-all duration-300"
               />
               <div>
+                <p className="text-[9px] font-semibold text-white/50 mb-1">
+                  M/S PGC Projects
+                </p>
                 <p className="text-sm font-bold mb-0 leading-none">
-                  Contracts India
+                  Contracts India™
                 </p>
                 <p className="text-[10px] text-white/50">
                   Integrated Solution For Construction &amp; Infrastructure

@@ -15,24 +15,29 @@ import {
 import { useNavigate } from "react-router-dom";
 import Consulting_service from "../../assets/IMG/Consulting_service.jpeg";
 import Industrial_labservice from "../../assets/IMG/Industrial_labservice.jpeg";
+import image1 from "../../assets/IMG/image1.jpg";
 
 const slides = [
   {
-    badge: "Consulting Services",
-    title: "Expert Project",
-    accent: "Consulting",
-    desc: "Get professional support for DPR, estimation, project planning, approvals, tender documentation and compliance — all in one place.",
-    image: Consulting_service,
-    objectPosition: "center",
+    image:image1
   },
-  {
-    badge: "Industrial Lab Services",
-    title: "Certified Testing &",
-    accent: "Inspection",
-    desc: "Book NABL accredited laboratories for material testing, quality assurance, soil investigation and structural testing across India.",
-    image: Industrial_labservice,
-    objectPosition: "center",
-  }, // {
+  // {
+  //   badge: "Consulting Services",
+  //   title: "Expert Project",
+  //   accent: "Consulting",
+  //   desc: "Get professional support for DPR, estimation, project planning, approvals, tender documentation and compliance — all in one place.",
+  //   image: Consulting_service,
+  //   objectPosition: "center",
+  // },
+  // {
+  //   badge: "Industrial Lab Services",
+  //   title: "Certified Testing &",
+  //   accent: "Inspection",
+  //   desc: "Book NABL accredited laboratories for material testing, quality assurance, soil investigation and structural testing across India.",
+  //   image: Industrial_labservice,
+  //   objectPosition: "center",
+  // }, 
+  // {
   //   badge: "🏛️ GOVERNMENT TENDERS",
   //   title: "Win Big Government Contracts",
   //   desc: "Access 8,400 plus live PWD, NHAI, CPWD and PSU tenders across India.",
