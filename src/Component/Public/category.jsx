@@ -14,6 +14,7 @@ import { ServiceRootGet } from "../../services/api";
 import { useQuery } from "@tanstack/react-query";
 import assets from "../../assets/IMG/assets.jpg";
 import Consulting_service from "../../assets/IMG/Consulting_service.jpeg";
+import lab from "../../assets/IMG/lab.jpeg";
 import Industrial_labservice from "../../assets/IMG/Industrial_labservice.jpeg";
 const cats = [
   {
@@ -44,7 +45,7 @@ const cats = [
   },
   {
     name: "Procurement Services",
-    image: "https://images.pexels.com/photos/8532826/pexels-photo-8532826.jpeg",
+    image: lab,
     count: "980 Providers"
   },
   {

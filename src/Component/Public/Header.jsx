@@ -22,6 +22,8 @@ import { useQuery } from "@tanstack/react-query";
 import { resetAllStores, useServiceStore, useUserStore } from "../../store/store";
 import LogoutPopup from "../common/Logoutpopup";
 const { Panel } = Collapse;
+const COMPACT_HEADER_SCROLL_Y = 48;
+const EXPANDED_HEADER_SCROLL_Y = 12;
 
 // ─── Services Dropdown Menu ──────────────────────────────────────
 const DropdownMenu = ({ columns, visible }) => (
@@ -183,9 +185,21 @@ const Header = () => {
   };
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", handleScroll);
+    const handleScroll = () => {
+      const scrollY = window.scrollY;
+      setScrolled((currentlyScrolled) =>
+        currentlyScrolled
+          ? scrollY > EXPANDED_HEADER_SCROLL_Y
+          : scrollY > COMPACT_HEADER_SCROLL_Y,
+      );
+    };
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
 
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
     const checkAuthStatus = () => {
       setIsLoggedIn(auth == true);
     };
@@ -195,7 +209,6 @@ const Header = () => {
     window.addEventListener("auth_changed", checkAuthStatus);
 
     return () => {
-      window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("storage", checkAuthStatus);
       window.removeEventListener("auth_changed", checkAuthStatus);
     };
@@ -248,14 +261,14 @@ const Header = () => {
 
   return (
     <header
-      className={`sticky top-0 z-50 transition-all duration-500 ${scrolled
-        ? "bg-white/70 backdrop-blur-md shadow-lg border-b border-white/30"
+      className={`sticky top-0 z-50 bg-white transition-[box-shadow,border-color] duration-200 ${scrolled
+        ? "shadow-lg border-b border-gray-100"
         : "bg-white border-b border-gray-100"
         }`}
     >
       {/* 🌐 TOP BAR — slim + auto-hides on scroll for a compact header */}
       <div
-        className={`grid transition-all duration-500 ${scrolled ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100"
+        className={`grid transition-all duration-300 ${scrolled ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100"
           }`}
       >
         <div className="overflow-hidden">
@@ -292,7 +305,7 @@ const Header = () => {
 
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6">
         <div
-          className={`flex items-center justify-between gap-4 transition-all duration-500 ${scrolled ? "py-1.5 lg:py-2" : "py-2 lg:py-2.5"
+          className={`flex items-center justify-between gap-4 transition-all duration-300 ${scrolled ? "py-1.5 lg:py-2" : "py-2 lg:py-2.5"
             }`}
         >
           {/* Mobile Menu */}
