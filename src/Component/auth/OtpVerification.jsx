@@ -296,7 +296,7 @@ const OtpVerification = () => {
   };
 
   // ── Resend OTP ───────────────────────────────────────────────────────────
-  const { mutate: doResend } = useMutation({
+  const { mutate: doResend, isPending: resendPending } = useMutation({
     mutationFn: resendOtpApi,
     onSuccess: (res) => {
       const target = step === "email" ? "email" : "mobile";
@@ -304,23 +304,21 @@ const OtpVerification = () => {
 
       if (!res.status) {
         console.log(res, "res1");
+        setSeconds(0);
         toast.error(res?.message || `Failed to resend OTP to ${target}`);
         return;
       }
-      toast.success(res?.message || " resent ", {
-        duration: Infinity,
-      });
+      toast.success(res?.message || "Code resent");
       setvalueId(res?.value || valueId);
     },
-    onError: (e) => {
-      console.log(e, "Failed to resend OTP1");
-
-      toast.error("Failed to   OTP");
+    onError: (error) => {
+      setSeconds(0);
+      toast.error(error?.message || "Failed to resend OTP. Please try again.");
     },
   });
 
   const resend = () => {
-    if (seconds > 0) return;
+    if (seconds > 0 || resendPending) return;
     setSeconds(RESEND_SEC);
     doResend({
       type: step,
@@ -332,7 +330,7 @@ const OtpVerification = () => {
 
   // ─── Render ───────────────────────────────────────────────────────────────
   return (
-    <AuthCard className="w-full max-w-md p-5 lg:max-w-sm lg:p-6">
+    <AuthCard className="w-full max-w-md p-4 sm:p-5 lg:max-w-sm lg:p-6">
       {/* HEADER */}
       <header className="mb-4 flex gap-3">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border-2 border-[var(--auth-section-border)] bg-[var(--auth-section-bg)]">
@@ -469,10 +467,14 @@ const OtpVerification = () => {
                   <button
                     type="button"
                     onClick={resend}
-                    disabled={seconds > 0}
-                    className="text-xs font-semibold text-[var(--auth-link)] disabled:cursor-not-allowed disabled:opacity-45 hover:text-[var(--auth-link-hover)]"
+                    disabled={seconds > 0 || resendPending}
+                    className="min-h-11 rounded-lg px-3 text-sm font-semibold text-[var(--auth-link)] disabled:cursor-not-allowed disabled:opacity-45 hover:text-[var(--auth-link-hover)]"
                   >
-                    Resend code
+                    {resendPending
+                      ? "Sending code…"
+                      : seconds > 0
+                        ? `Resend code in ${seconds}s`
+                        : "Resend code"}
                   </button>
                 </div>
               </>

@@ -79,19 +79,21 @@ const HeroSection = () => {
 
   return (
     <section
-      className="relative w-full overflow-hidden bg-[#0a1628] text-white "
+      className="relative w-full overflow-hidden bg-[#ffff] text-white "
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
       {/* Background slides: fade only */}
-      <div className="absolute inset-0">
-        <AnimatePresence initial={false}>
-          <img
-            src={slide.image}
-            alt={slide.title}
-            className="block w-full h-auto"
-          />
-        </AnimatePresence>
+      <div className="absolute inset-0 flex justify-center">
+        <div className="relative h-full w-[99%] max-w-[1740px]">
+          <AnimatePresence initial={false}>
+            <img
+              src={slide.image}
+              alt={slide.title}
+              className="block h-full w-full object-cover"
+            />
+          </AnimatePresence>
+        </div>
 
         {/* Readability overlays */}
         <div className="absolute inset-0 bg-gradient-to-t from-[#0a1628] via-[#0a1628]/20 to-transparent" />
@@ -163,15 +165,22 @@ const HeroSection = () => {
 
       {/* Controls */}
       {count > 1 && (
-        <div className="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-3 sm:left-auto sm:right-8 sm:translate-x-0 lg:right-12">
+        <>
           <button
             onClick={prev}
             aria-label="Previous slide"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-white/10 backdrop-blur-md hover:bg-white/20"
+            className="absolute left-[3%] top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-white/10 backdrop-blur-md hover:bg-white/20"
           >
             <ChevronLeft size={18} />
           </button>
-          <div className="flex items-center gap-2">
+          <button
+            onClick={next}
+            aria-label="Next slide"
+            className="absolute right-[3%] top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-white/10 backdrop-blur-md hover:bg-white/20"
+          >
+            <ChevronRight size={18} />
+          </button>
+          <div className="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2">
             {slides.map((_, i) => (
               <button
                 key={i}
@@ -185,14 +194,7 @@ const HeroSection = () => {
               />
             ))}
           </div>
-          <button
-            onClick={next}
-            aria-label="Next slide"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-white/10 backdrop-blur-md hover:bg-white/20"
-          >
-            <ChevronRight size={18} />
-          </button>
-        </div>
+        </>
       )}
     </section>
   );

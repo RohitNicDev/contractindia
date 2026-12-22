@@ -243,7 +243,7 @@ export function RegisterForm() {
   // ─── Render ──────────────────────────────────────────────────────────────
 
   return (
-    <AuthCard className="flex h-full min-h-0 max-h-full w-full flex-col overflow-hidden lg:p-2">
+    <AuthCard className="flex w-full flex-col lg:h-full lg:min-h-0 lg:max-h-full lg:overflow-hidden lg:p-2">
       {/* Header */}
       <header className="mb-2 shrink-0 border-b border-[var(--auth-section-border)] pb-2">
         <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--auth-kicker)]">
@@ -255,7 +255,7 @@ export function RegisterForm() {
       </header>
 
       <form
-        className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden"
+        className="flex flex-col gap-2 lg:min-h-0 lg:flex-1 lg:overflow-hidden"
         onSubmit={handleSubmit(onSubmit)}
       >
         {/* ── User Type Toggle ── */}
@@ -315,20 +315,20 @@ export function RegisterForm() {
         <input type="hidden" {...register("cityName")} />
 
         {/* ── Scrollable fields ── */}
-        <div className="min-h-0 flex-1 overflow-y-auto overflow-x-visible [scrollbar-width:thin]">
-          <div className="relative grid grid-cols-2 gap-x-3 gap-y-2 pb-1">
+        <div className="overflow-x-visible [scrollbar-width:thin] lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+          <div className="relative grid grid-cols-1 gap-x-3 gap-y-2 pb-1 sm:grid-cols-2">
             {/* ── Commercial fields ── */}
             <AnimatePresence>
               {isCommercial && (
                 <motion.div
                   key="commercial-fields"
-                  className="col-span-2 grid grid-cols-2 gap-x-3 gap-y-2"
+                  className="col-span-full grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2"
                   initial={{ opacity: 0, height: 0, overflow: "hidden" }}
                   animate={{ opacity: 1, height: "auto", overflow: "visible" }}
                   exit={{ opacity: 0, height: 0, overflow: "hidden" }}
                   transition={{ duration: 0.25, ease: "easeInOut" }}
                 >
-                  <div className="col-span-2 flex items-center gap-2 pt-1">
+                  <div className="col-span-full flex items-center gap-2 pt-1">
                     <div className="h-px flex-1 bg-[var(--auth-section-border)]" />
                     <span className="text-[10px] font-semibold uppercase tracking-widest text-[var(--auth-text-muted)]">
                       Business details
@@ -482,7 +482,7 @@ export function RegisterForm() {
             /> */}
 
             {/* ── Captcha ── */}
-            <div className="col-span-2">
+            <div className="col-span-full">
               <CaptchaChallenge
                 question={captcha.question}
                 onRefresh={refreshCaptcha}

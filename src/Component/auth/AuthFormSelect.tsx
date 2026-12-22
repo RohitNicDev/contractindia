@@ -24,7 +24,10 @@ function parseOptions(children: React.ReactNode): { value: string; label: string
 
   function traverse(nodes: React.ReactNode) {
     if (nodes === null || nodes === undefined || typeof nodes === "boolean") return;
-    if (Array.isArray(nodes)) { nodes.forEach(traverse); return; }
+    if (Array.isArray(nodes)) {
+      nodes.forEach(traverse);
+      return;
+    }
     if (typeof nodes !== "object") return;
 
     const el = nodes as ReactElement<{ value?: string; children?: React.ReactNode }>;
@@ -45,12 +48,22 @@ function parseOptions(children: React.ReactNode): { value: string; label: string
 
 type DropdownPos = { top: number; left: number; width: number; openUp: boolean };
 
+const PANEL_HEIGHT = 300;
+
 export const AuthFormSelect = forwardRef<HTMLSelectElement, AuthFormSelectProps>(
   function AuthFormSelect(
     {
-      label, error, icon: Icon, className = "", id,
-      children, compact, disabled,
-      onChange, value, defaultValue,
+      label,
+      error,
+      icon: Icon,
+      className = "",
+      id,
+      children,
+      compact,
+      disabled,
+      onChange,
+      value,
+      defaultValue,
       ...props
     },
     ref,
@@ -61,17 +74,17 @@ export const AuthFormSelect = forwardRef<HTMLSelectElement, AuthFormSelectProps>
 
     const [open, setOpen] = useState(false);
     const [selected, setSelected] = useState<string>(String(value ?? defaultValue ?? ""));
-    const [dropPos, setDropPos] = useState<DropdownPos>({ 
-      top: 0, left: 0, width: 0, openUp: false 
+    const [dropPos, setDropPos] = useState<DropdownPos>({
+      top: 0,
+      left: 0,
+      width: 0,
+      openUp: false,
     });
     const [search, setSearch] = useState("");
 
     const triggerRef = useRef<HTMLButtonElement>(null);
     const panelRef = useRef<HTMLDivElement>(null);
     const searchRef = useRef<HTMLInputElement>(null);
-    
-    // Track whether interaction is inside panel — used for mobile
-    const isInsidePanelRef = useRef(false);
 
     // Sync controlled value
     useEffect(() => {
@@ -82,7 +95,6 @@ export const AuthFormSelect = forwardRef<HTMLSelectElement, AuthFormSelectProps>
       const rect = triggerRef.current?.getBoundingClientRect();
       if (!rect) return;
 
-      const PANEL_HEIGHT = 300;
       const spaceBelow = window.innerHeight - rect.bottom;
       const spaceAbove = rect.top;
       const openUp = spaceBelow < PANEL_HEIGHT && spaceAbove > spaceBelow;
@@ -102,22 +114,22 @@ export const AuthFormSelect = forwardRef<HTMLSelectElement, AuthFormSelectProps>
       calcPosition();
       setOpen(true);
       setSearch("");
-      setTimeout(() => searchRef.current?.focus(), 80);
+
+      // Touch devices par auto-focus nahi: warna keyboard turant khulta hai
+      // aur UI jump karta hai. Sirf desktop (fine pointer) par focus karein.
+      if (window.matchMedia("(pointer: fine)").matches) {
+        setTimeout(() => searchRef.current?.focus(), 80);
+      }
     }, [disabled, calcPosition]);
 
-    // ─── Unified outside-click handler for BOTH mouse & touch ───
+    // Outside click / scroll / resize handling
     useEffect(() => {
       if (!open) return;
 
-      // We use a single "pointerdown" event which fires on BOTH
-      // mouse clicks and touch taps, reliably on all mobile browsers.
       const handlePointerDown = (e: PointerEvent) => {
         const target = e.target as Node;
-
         const insideTrigger = triggerRef.current?.contains(target);
-        const insidePanel   = panelRef.current?.contains(target);
-
-        // If the tap/click is outside both trigger and panel → close
+        const insidePanel = panelRef.current?.contains(target);
         if (!insideTrigger && !insidePanel) {
           setOpen(false);
         }
@@ -128,9 +140,10 @@ export const AuthFormSelect = forwardRef<HTMLSelectElement, AuthFormSelectProps>
         calcPosition();
       };
 
-      const handleResize = () => setOpen(false);
+      // Keyboard khulne par bhi resize fire hota hai.
+      // Dropdown band nahi karna, sirf position update karni hai.
+      const handleResize = () => calcPosition();
 
-      // Use "pointerdown" so it fires before focus shifts on mobile
       document.addEventListener("pointerdown", handlePointerDown, true);
       window.addEventListener("scroll", handleScroll, true);
       window.addEventListener("resize", handleResize);
@@ -142,7 +155,21 @@ export const AuthFormSelect = forwardRef<HTMLSelectElement, AuthFormSelectProps>
       };
     }, [open, calcPosition]);
 
-    // Keyboard close
+    // visualViewport: iOS par keyboard khulne/band hone ka accurate signal
+    useEffect(() => {
+      if (!open) return;
+      const vv = window.visualViewport;
+      if (!vv) return;
+
+      vv.addEventListener("resize", calcPosition);
+      vv.addEventListener("scroll", calcPosition);
+      return () => {
+        vv.removeEventListener("resize", calcPosition);
+        vv.removeEventListener("scroll", calcPosition);
+      };
+    }, [open, calcPosition]);
+
+    // Keyboard close (Escape)
     useEffect(() => {
       if (!open) return;
       const handleKey = (e: KeyboardEvent) => {
@@ -154,12 +181,11 @@ export const AuthFormSelect = forwardRef<HTMLSelectElement, AuthFormSelectProps>
 
     const filteredOptions = options.filter(
       (o) =>
-        o.value !== "" &&
-        o.label.toLowerCase().includes(search.toLowerCase())
+        o.value !== "" && o.label.toLowerCase().includes(search.toLowerCase()),
     );
 
     const selectedLabel = options.find((o) => o.value === selected)?.label ?? "";
-    const placeholder   = options.find((o) => o.value === "")?.label ?? `${label}…`;
+    const placeholder = options.find((o) => o.value === "")?.label ?? `${label}…`;
     const isPlaceholder = !selected;
 
     const handleSelect = useCallback(
@@ -179,14 +205,9 @@ export const AuthFormSelect = forwardRef<HTMLSelectElement, AuthFormSelectProps>
       [onChange, props.name],
     );
 
-    // ─── Trigger click handler ─────────────────────────────────
-    // On mobile, "click" fires after touch, so this is safe to use.
     const handleTriggerClick = () => {
-      if (open) {
-        setOpen(false);
-      } else {
-        openDropdown();
-      }
+      if (open) setOpen(false);
+      else openDropdown();
     };
 
     const dropdownPanel = (
@@ -216,15 +237,12 @@ export const AuthFormSelect = forwardRef<HTMLSelectElement, AuthFormSelectProps>
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={`Search ${label.toLowerCase()}…`}
-                className="flex-1 bg-transparent text-xs font-medium text-slate-700 
-                           placeholder-slate-400 outline-none"
-                // Prevent the dropdown from closing when tapping search on mobile
+                className="flex-1 bg-transparent text-xs font-medium text-slate-700 placeholder-slate-400 outline-none"
                 onPointerDown={(e) => e.stopPropagation()}
               />
               {search && (
                 <button
                   type="button"
-                  // Use onPointerDown to clear reliably on mobile
                   onPointerDown={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
@@ -232,19 +250,19 @@ export const AuthFormSelect = forwardRef<HTMLSelectElement, AuthFormSelectProps>
                     searchRef.current?.focus();
                   }}
                   className="text-slate-400 hover:text-slate-600"
+                  aria-label="Clear search"
                 >
                   <X className="h-3 w-3" />
                 </button>
               )}
             </div>
 
-            {/* Options list */}
+            {/* Options */}
             <ul
               role="listbox"
               aria-label={label}
               className="max-h-52 overflow-y-auto [scrollbar-width:thin]"
               onScroll={(e) => e.stopPropagation()}
-              // Prevent scroll-inside-panel from closing the dropdown on mobile
               onPointerDown={(e) => e.stopPropagation()}
             >
               {filteredOptions.length === 0 ? (
@@ -259,23 +277,18 @@ export const AuthFormSelect = forwardRef<HTMLSelectElement, AuthFormSelectProps>
                       key={opt.value}
                       role="option"
                       aria-selected={isActive}
-                      // Use onPointerDown instead of onMouseDown for mobile support
                       onPointerDown={(e) => {
-                        // Prevent the document pointerdown handler from seeing this
                         e.stopPropagation();
-                        // Prevent focus shift which can cause blur/close race on mobile
                         e.preventDefault();
                         handleSelect(opt.value);
                       }}
-                      className={`
-                        flex cursor-pointer select-none items-center gap-2.5 px-3
-                        font-medium transition-colors duration-100
-                        ${dense ? "py-2 text-xs" : "py-2.5 text-sm"}
-                        ${isActive
+                      className={`flex cursor-pointer select-none items-center gap-2.5 px-3 font-medium transition-colors duration-100 ${
+                        dense ? "py-2 text-xs" : "py-2.5 text-sm"
+                      } ${
+                        isActive
                           ? "bg-indigo-50 text-indigo-700"
                           : "text-slate-700 hover:bg-slate-50 hover:text-indigo-600"
-                        }
-                      `}
+                      }`}
                     >
                       <span
                         className={`h-1.5 w-1.5 shrink-0 rounded-full ${
@@ -283,9 +296,7 @@ export const AuthFormSelect = forwardRef<HTMLSelectElement, AuthFormSelectProps>
                         }`}
                       />
                       <span className="flex-1 truncate">{opt.label}</span>
-                      {isActive && (
-                        <Check className="h-3.5 w-3.5 shrink-0 text-indigo-500" />
-                      )}
+                      {isActive && <Check className="h-3.5 w-3.5 shrink-0 text-indigo-500" />}
                     </li>
                   );
                 })
@@ -298,7 +309,6 @@ export const AuthFormSelect = forwardRef<HTMLSelectElement, AuthFormSelectProps>
 
     return (
       <div className="w-full min-w-0">
-        {/* Label */}
         <label
           htmlFor={fieldId}
           className={`mb-1 block font-semibold text-[var(--auth-label)] ${
@@ -308,7 +318,7 @@ export const AuthFormSelect = forwardRef<HTMLSelectElement, AuthFormSelectProps>
           {label}
         </label>
 
-        {/* Hidden native select for RHF */}
+        {/* Hidden native select (form/RHF ke liye) */}
         <select
           id={fieldId}
           ref={ref}
@@ -333,20 +343,16 @@ export const AuthFormSelect = forwardRef<HTMLSelectElement, AuthFormSelectProps>
           disabled={disabled}
           aria-haspopup="listbox"
           aria-expanded={open}
-          // Single click handler — safe for both mouse and touch
           onClick={handleTriggerClick}
-          className={`
-            flex w-full items-center gap-1.5 rounded-lg border-2 px-2.5
-            text-left transition-all duration-150
-            disabled:cursor-not-allowed disabled:opacity-50
-            ${dense ? "min-h-[2.35rem]" : "min-h-[3rem]"}
-            ${error
+          className={`flex w-full items-center gap-1.5 rounded-lg border-2 px-2.5 text-left transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-50 ${
+            dense ? "min-h-[2.35rem]" : "min-h-[3rem]"
+          } ${
+            error
               ? "border-[var(--auth-error)] bg-red-50/40"
               : open
               ? "border-[var(--auth-input-border-focus)] bg-white ring-2 ring-[var(--auth-input-ring)]"
               : "border-[var(--auth-input-border)] bg-[var(--auth-field-bg)] hover:border-indigo-300"
-            }
-          `}
+          }`}
         >
           {Icon && (
             <Icon
@@ -356,9 +362,7 @@ export const AuthFormSelect = forwardRef<HTMLSelectElement, AuthFormSelectProps>
           )}
           <span
             className={`flex-1 truncate font-medium ${dense ? "text-sm" : "text-base"} ${
-              isPlaceholder
-                ? "text-[var(--auth-placeholder)]"
-                : "text-[var(--auth-text-input)]"
+              isPlaceholder ? "text-[var(--auth-placeholder)]" : "text-[var(--auth-text-input)]"
             }`}
           >
             {isPlaceholder ? placeholder : selectedLabel}
@@ -373,7 +377,6 @@ export const AuthFormSelect = forwardRef<HTMLSelectElement, AuthFormSelectProps>
 
         {createPortal(dropdownPanel, document.body)}
 
-        {/* Error */}
         {error && (
           <p
             className={`font-medium text-[var(--auth-error)] ${

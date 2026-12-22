@@ -18,17 +18,21 @@ export function OtpInput({ length = 6, onCodeChange, disabled, compact }) {
   };
 
   const handleChange = (index, raw) => {
-    const v = raw.replace(/\D/g, "").slice(-1);
-    if (!v) {
+    const enteredDigits = raw.replace(/\D/g, "");
+    if (!enteredDigits) {
       const next = [...digits];
       next[index] = "";
       emit(next);
       return;
     }
+
     const next = [...digits];
-    next[index] = v;
+    const digitsToApply = enteredDigits.slice(0, length - index);
+    for (let offset = 0; offset < digitsToApply.length; offset++) {
+      next[index + offset] = digitsToApply[offset];
+    }
     emit(next);
-    if (index < length - 1) focusAt(index + 1);
+    focusAt(Math.min(index + digitsToApply.length, length - 1));
   };
 
   const onKeyDown = (index, e) => {
@@ -60,10 +64,17 @@ export function OtpInput({ length = 6, onCodeChange, disabled, compact }) {
   };
 
   return (
-    <div className={`flex justify-center ${dense ? "gap-1.5" : "gap-2 sm:gap-3"}`}>
+    <div
+      className={
+        dense
+          ? "mx-auto grid w-full max-w-[13.25rem] grid-cols-6 gap-1"
+          : "flex justify-center gap-2 sm:gap-3"
+      }
+    >
       {digits.map((d, i) => (
         <motion.div
           key={i}
+          className={dense ? "min-w-0" : ""}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: i * 0.05 }}
@@ -74,15 +85,15 @@ export function OtpInput({ length = 6, onCodeChange, disabled, compact }) {
             }}
             type="text"
             inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={1}
+            autoComplete={i === 0 ? "one-time-code" : "off"}
+            maxLength={length}
             disabled={disabled}
             value={d}
             onChange={(e) => handleChange(i, e.target.value)}
             onKeyDown={(e) => onKeyDown(i, e)}
             onPaste={onPaste}
             onFocus={(e) => e.target.select()}
-            className={`rounded-lg border-2 text-center font-black text-[var(--auth-text-input)] outline-none transition-all focus:border-[var(--auth-input-border-focus)] focus:ring-1 focus:ring-[var(--auth-input-ring)] ${dense ? "h-10 w-9 text-base" : "h-12 w-10 text-lg sm:h-14 sm:w-12 sm:text-xl"}`}
+            className={`rounded-lg border-2 text-center font-black text-[var(--auth-text-input)] outline-none transition-all focus:border-[var(--auth-input-border-focus)] focus:ring-1 focus:ring-[var(--auth-input-ring)] ${dense ? "h-10 w-full min-w-0 text-base" : "h-12 w-10 text-lg sm:h-14 sm:w-12 sm:text-xl"}`}
             style={{
               background: "var(--auth-field-bg)",
               borderColor: "var(--auth-input-border)",

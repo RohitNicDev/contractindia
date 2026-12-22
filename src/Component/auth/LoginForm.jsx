@@ -113,7 +113,7 @@ const LoginForm = () => {
   };
 
   return (
-    <AuthCard className="flex w-full max-w-sm flex-col justify-center p-5 lg:max-w-md lg:p-6">
+    <AuthCard className="flex w-full max-w-sm flex-col justify-center p-4 sm:p-5 lg:max-w-md lg:p-6">
       <header className="mb-4 shrink-0 border-b border-[var(--auth-section-border)] pb-3">
         <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--auth-kicker)]">
           Welcome back
