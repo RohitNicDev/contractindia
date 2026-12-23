@@ -31,7 +31,7 @@ const slides = [
     title: "Hire Top Civil",
     accent: "Experts",
     desc: "Connect with 50,000+ verified EPC contractors, consultants, architects and engineers — all in one place.",
-    objectPosition: "62% center",
+    objectPosition: "center center",
     secondary: { label: "Talk to an Expert", path: "/contact" },
   },
   {
@@ -42,7 +42,7 @@ const slides = [
     title: "Expert Project",
     accent: "Consulting",
     desc: "Get support for DPR, estimation, project planning, approvals, tender documentation and compliance.",
-    objectPosition: "60% center",
+    objectPosition: "center center",
     secondary: { label: "Explore Consulting", path: "/services/consulting" },
   },
   {
@@ -53,7 +53,7 @@ const slides = [
     title: "Certified Testing &",
     accent: "Inspection",
     desc: "Book NABL-accredited labs for material testing, quality assurance and soil investigation across India.",
-    objectPosition: "55% center",
+    objectPosition: "center center",
     secondary: { label: "Talk to an Expert", path: "/contact" },
   },
   {
@@ -169,7 +169,7 @@ const HeroSection = () => {
       onBlur={() => setHoverPaused(false)}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
-      className="relative w-full overflow-hidden bg-[#0a1628] text-white outline-none h-[80svh] min-h-[520px] max-h-[860px] sm:h-[84svh] lg:h-[88svh]"
+      className="relative w-full overflow-hidden bg-[#0a1628] text-white outline-none fallback-vh h-[80svh] min-h-[520px] max-h-[860px] sm:h-[84svh] lg:h-[88svh]"
     >
       {/* ── Background images: crossfade + slow Ken Burns zoom ── */}
       <AnimatePresence initial={false} custom={dir}>
@@ -195,11 +195,11 @@ const HeroSection = () => {
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#07101f]/75 via-[#07101f]/20 to-transparent" />
 
       {/* ── Slide counter (sm+) ── */}
-      <div className="absolute right-5 top-5 z-20 hidden items-center gap-2 text-xs font-semibold tracking-widest text-white/70 sm:flex lg:right-12 lg:top-8">
+      {/* <div className="absolute right-5 top-5 z-20 hidden items-center gap-2 text-xs font-semibold tracking-widest text-white/70 sm:flex lg:right-12 lg:top-8">
         <span className="text-amber-300">{pad(index + 1)}</span>
         <span className="h-px w-8 bg-white/40" aria-hidden />
         <span>{pad(count)}</span>
-      </div>
+      </div> */}
 
       {/* ── Content ── */}
       <div className="relative z-10 flex h-full items-end">

@@ -73,6 +73,17 @@ if (!Object.assign) {
   });
 }
 
+// CSS fallback for svh units (old browser support)
+if (!window.CSS || !CSS.supports('height: 100svh')) {
+  const style = document.createElement('style');
+  style.textContent = `
+    .fallback-vh {
+      height: calc(var(--vh, 1vh) * 100);
+    }
+  `;
+  document.head.appendChild(style);
+}
+
 import { router } from "./routes";
 import { AppToaster } from "./Component/common/sonner";
 
