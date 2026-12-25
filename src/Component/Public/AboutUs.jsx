@@ -132,7 +132,7 @@ const AboutUs = () => {
             {/* CONTENT */}
             <div className="space-y-4 text-slate-600 text-sm sm:text-[15px] leading-relaxed">
               <p className="font-medium text-[#28354D]/90 border-l-4 border-blue-500 pl-4 bg-blue-50/50 py-3 rounded-r-xl shadow-sm">
-                M/S PGC Projects working in to the construction field with the
+                M/S PG CONSULTANT, M/S PGC PROJECTS, M/S PGC ENTERPRISES working in to the construction field with the
                 brand name as ''Contracts India™'' who provides platform to
                 contractors, architects, consultants and employers where they
                 can collaborate for tenders, infrastructure projects and

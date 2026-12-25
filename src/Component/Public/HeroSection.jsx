@@ -17,7 +17,7 @@ import { useNavigate } from "react-router-dom";
 
 import slideConstruction from "../../assets/IMG/slider-construction.jpg";
 import slideConsulting from "../../assets/IMG/slider-consulting.jpg";
-import slideLab from "../../assets/IMG/slider-lab.jpg";
+import slide4 from "../../assets/IMG/slider4.jpeg";
 import slideInfrastructure from "../../assets/IMG/slider-infrastructure.jpg";
 
 const SLIDE_MS = 6500;
@@ -45,8 +45,19 @@ const slides = [
     objectPosition: "center center",
     secondary: { label: "Explore Consulting", path: "/services/consulting" },
   },
+  // {
+  //   image: slideLab,
+  //   alt: "Technician testing a concrete cube in a modern material testing laboratory",
+  //   tab: "Lab Testing",
+  //   badge: "Industrial Lab Services",
+  //   title: "Certified Testing &",
+  //   accent: "Inspection",
+  //   desc: "Book NABL-accredited labs for material testing, quality assurance and soil investigation across India.",
+  //   objectPosition: "center center",
+  //   secondary: { label: "Talk to an Expert", path: "/contact" },
+  // },
   {
-    image: slideLab,
+    image: slide4,
     alt: "Technician testing a concrete cube in a modern material testing laboratory",
     tab: "Lab Testing",
     badge: "Industrial Lab Services",
